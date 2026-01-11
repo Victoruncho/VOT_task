@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <title>Notes App</title>
+  <style>
+    body { font-family: Arial; margin: 40px; }
+    input { padding: 5px; }
+    button { padding: 5px 10px; }
+  </style>
+</head>
+<body>
+
+  <h1>Notes</h1>
+
+  <input id="noteInput" placeholder="Нова бележка" />
+  <button onclick="addNote()">Добави</button>
+
+  <ul id="notes"></ul>
+
+  <script>
+  const API_URL = "http://backend:3000/notes";
+
+
+    async function loadNotes() {
+      const res = await fetch(API_URL);
+      const notes = await res.json();
+      const list = document.getElementById("notes");
+      list.innerHTML = "";
+      notes.forEach(n => {
+        const li = document.createElement("li");
+        li.textContent = n.content;
+        list.appendChild(li);
+      });
+    }
+
+    async function addNote() {
+      const input = document.getElementById("noteInput");
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: input.value })
+      });
+      input.value = "";
+      loadNotes();
+    }
+
+    loadNotes();
+  </script>
+
+</body>
+</html>
